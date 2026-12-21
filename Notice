@@ -1,0 +1,19 @@
+NOTICE
+
+This repository is a fork of HKUDS/OpenHarness
+(https://github.com/HKUDS/OpenHarness).
+
+Upstream work:
+  Copyright (c) 2025 OpenHarness Contributors
+  Licensed under the MIT License (see LICENSE).
+
+Modifications (branch `Auronia`):
+  Copyright (c) 2026 <xich01>
+  Licensed under the MIT License.
+
+  - per-agent tool allow/deny lists
+  - worktree isolation + path jail
+  - per-task worktree paths
+  - configurable network trust_env
+  - security hardening: local-only /session, default-deny
+    remote_invocable, sender-isolated session keys
