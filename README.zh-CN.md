@@ -5,10 +5,10 @@
   <a href="README.zh-CN.md"><strong>简体中文</strong></a>
 </p>
 
-复刻（fork）说明：
-- 本仓库是HKUDS/OpenHarness的复刻（fork）（MIT 许可证，© 2025 OpenHarness 贡献者）。
-- Auronia 分支包含为 Auronia 项目维护的更改，
-- 这些更改会以拉取请求（pull request）的形式提交回上游。
+> 复刻（fork）说明：
+> - 本仓库是HKUDS/OpenHarness的复刻（fork）（MIT 许可证，© 2025 OpenHarness 贡献者）。
+> - Auronia 分支包含为 Auronia 项目维护的更改，
+> - 这些更改会以拉取请求（pull request）的形式提交回上游。
 
 **OpenHarness** 是一个面向开源社区的 Agent Harness。它提供轻量、可扩展、可检查的 Agent 基础设施，包括：
 
