@@ -33,6 +33,10 @@ class AgentToolInput(BaseModel):
         default="local_agent",
         description="Agent mode: local_agent, remote_agent, or in_process_teammate",
     )
+    worktree_path: str | None = Field(
+        default=None,
+        description="Optional absolute path for the agent's git worktree (with isolation=worktree)",
+    )
 
 
 class AgentTool(BaseTool):
@@ -75,6 +79,10 @@ class AgentTool(BaseTool):
             command=arguments.command,
             system_prompt=agent_def.system_prompt if agent_def else None,
             permissions=agent_def.permissions if agent_def else [],
+            tools=agent_def.tools if agent_def else None,
+            disallowed_tools=agent_def.disallowed_tools if agent_def else None,
+            isolation=agent_def.isolation if agent_def else None,
+            worktree_path=arguments.worktree_path,
             task_type=arguments.mode,
         )
 

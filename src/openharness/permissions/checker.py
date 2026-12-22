@@ -5,6 +5,7 @@ from __future__ import annotations
 import fnmatch
 import logging
 from dataclasses import dataclass
+from pathlib import Path
 
 from openharness.config.settings import PermissionSettings
 from openharness.permissions.modes import PermissionMode
@@ -57,8 +58,9 @@ class PathRule:
 class PermissionChecker:
     """Evaluate tool usage against the configured permission mode and rules."""
 
-    def __init__(self, settings: PermissionSettings) -> None:
+    def __init__(self, settings: PermissionSettings, jail_root: str | None = None) -> None:
         self._settings = settings
+        self._jail_root = Path(jail_root).resolve() if jail_root else None
         # Parse path rules from settings
         self._path_rules: list[PathRule] = []
         for rule in getattr(settings, "path_rules", []):
@@ -97,6 +99,13 @@ class PermissionChecker:
                             ),
                         )
 
+        if file_path and self._jail_root is not None:
+            if not Path(file_path).resolve().is_relative_to(self._jail_root):
+                return PermissionDecision(
+                    allowed=False,
+                    reason=f"Access denied: {file_path} escapes worktree jail {self._jail_root}",
+                )
+
         # Explicit tool deny list
         if tool_name in self._settings.denied_tools:
             return PermissionDecision(allowed=False, reason=f"{tool_name} is explicitly denied")
@@ -124,6 +133,11 @@ class PermissionChecker:
                         allowed=False,
                         reason=f"Command matches deny pattern: {pattern}",
                     )
+
+        if tool_name in ("write_file", "edit_file") and file_path and self._settings.readonly_dirs:
+            _rp = str(Path(file_path).resolve())
+            if any(seg in _rp for seg in self._settings.readonly_dirs):
+                return PermissionDecision(allowed=False, reason=f"Access denied: {file_path} is in a read-only directory")
 
         # Full auto: allow everything
         if self._settings.mode == PermissionMode.FULL_AUTO:

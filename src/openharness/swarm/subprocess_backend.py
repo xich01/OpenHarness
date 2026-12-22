@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import json
 import logging
+from pathlib import Path
 from typing import TYPE_CHECKING
+
+from openharness.swarm.worktree import WorktreeManager
 
 from openharness.swarm.spawn_utils import (
     build_inherited_cli_flags,
@@ -65,12 +68,26 @@ class SubprocessBackend:
         extra_env: dict[str, str] | None = None
         argv: list[str] | None = None
         command: str | None = config.command
+        cwd = config.cwd
         if command is None:
             # Direct-exec argv list — no shell, no quoting required. This
             # avoids Git Bash on Windows being unable to exec a Windows-
             # pathed python interpreter when bash is itself launched via
             # ``asyncio.create_subprocess_exec`` (see issue #230).
             extra_env = build_inherited_env_vars()
+            if config.tools is not None:
+                extra_env["OPENHARNESS_ALLOWED_TOOLS"] = ",".join(config.tools)
+            if config.disallowed_tools:
+                extra_env["OPENHARNESS_DISALLOWED_TOOLS"] = ",".join(config.disallowed_tools)
+            if config.isolation == "worktree":
+                wm = WorktreeManager()
+                wt_base = Path(config.worktree_path).parent if config.worktree_path else None
+                wt_slug = Path(config.worktree_path).name if config.worktree_path else config.name
+                wt = await wm.create_worktree(
+                    repo_path=Path(config.cwd), slug=wt_slug, base_dir=wt_base,
+                    agent_id=agent_id)
+                cwd = str(wt.path)
+                extra_env["OPENHARNESS_JAIL_ROOT"] = cwd
             teammate_cmd = get_teammate_command()
             if (
                 teammate_cmd.endswith("python")
@@ -89,7 +106,7 @@ class SubprocessBackend:
             record = await manager.create_agent_task(
                 prompt=config.prompt,
                 description=f"Teammate: {agent_id}",
-                cwd=config.cwd,
+                cwd=cwd,
                 task_type=config.task_type,
                 model=config.model,
                 command=command,

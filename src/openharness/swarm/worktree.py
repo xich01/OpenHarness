@@ -153,6 +153,7 @@ class WorktreeManager:
         slug: str,
         branch: str | None = None,
         agent_id: str | None = None,
+        base_dir: Path | None = None,
     ) -> WorktreeInfo:
         """Create (or resume) a git worktree for *slug*.
 
@@ -170,10 +171,11 @@ class WorktreeManager:
         """
         validate_worktree_slug(slug)
         repo_path = repo_path.resolve()
-        self.base_dir.mkdir(parents=True, exist_ok=True)
+        target_base = base_dir or self.base_dir
+        target_base.mkdir(parents=True, exist_ok=True)
 
         flat_slug = _flatten_slug(slug)
-        worktree_path = self.base_dir / flat_slug
+        worktree_path = target_base / flat_slug
         worktree_branch = branch or _worktree_branch(slug)
 
         # Fast resume: check whether the worktree is already registered

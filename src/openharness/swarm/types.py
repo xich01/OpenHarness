@@ -303,6 +303,13 @@ class TeammateSpawnConfig:
     worktree_path: str | None = None
     """Optional git worktree path for isolated filesystem access."""
 
+    tools: list[str] | None = None
+    """Tool allow-list (None or ["*"] = all tools; [] = no tools)."""
+    disallowed_tools: list[str] | None = None
+    """Tool deny-list applied after the allow-list."""
+    isolation: str | None = None
+    """One of "worktree" | "remote"; "remote" is not wired in this patch."""
+
     session_id: str | None = None
     """Explicit session ID (generated if not provided)."""
 

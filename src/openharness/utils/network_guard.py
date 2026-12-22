@@ -161,7 +161,7 @@ async def fetch_public_http_response(
     async with httpx.AsyncClient(
         follow_redirects=False,
         timeout=timeout,
-        trust_env=False,
+        trust_env=web_settings.trust_env,
         proxy=resolved_proxy,
     ) as client:
         for redirect_count in range(max_redirects + 1):
@@ -197,10 +197,12 @@ class _ConfiguredWebSettings:
         proxy: str | None,
         resolution_mode: str,
         synthetic_dns_cidrs: list[str],
+        trust_env: bool,
     ) -> None:
         self.proxy = proxy
         self.resolution_mode = resolution_mode
         self.synthetic_dns_cidrs = synthetic_dns_cidrs
+        self.trust_env = trust_env
 
 
 def _load_configured_web_settings() -> _ConfiguredWebSettings:
@@ -212,6 +214,7 @@ def _load_configured_web_settings() -> _ConfiguredWebSettings:
         proxy=web.proxy,
         resolution_mode=web.resolution_mode,
         synthetic_dns_cidrs=list(web.synthetic_dns_cidrs),
+        trust_env=web.trust_env,
     )
 
 

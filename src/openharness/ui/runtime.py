@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -271,6 +272,16 @@ def _print_auth_resolution_error(settings, exc: Exception) -> None:
     )
 
 
+def _parse_tool_list(raw: str | None) -> list[str] | None:
+    """Parse a comma-separated tool-name env value.
+
+    ``None`` means no restriction; ``""`` (empty) means zero tools.
+    """
+    if raw is None:
+        return None
+    return [t.strip() for t in raw.split(",") if t.strip()]
+
+
 async def build_runtime(
     *,
     prompt: str | None = None,
@@ -327,6 +338,17 @@ async def build_runtime(
         if plugin.enabled and plugin.tools:
             for tool in plugin.tools:
                 tool_registry.register(tool)
+    _allowed = _parse_tool_list(os.environ.get("OPENHARNESS_ALLOWED_TOOLS"))
+    _disallowed = _parse_tool_list(os.environ.get("OPENHARNESS_DISALLOWED_TOOLS"))
+    if (_allowed is not None and _allowed != ["*"]) or _disallowed:
+        _filtered = ToolRegistry()
+        for _tool in tool_registry.list_tools():
+            if _allowed is not None and _allowed != ["*"] and _tool.name not in _allowed:
+                continue
+            if _disallowed and _tool.name in _disallowed:
+                continue
+            _filtered.register(_tool)
+        tool_registry = _filtered
     provider = detect_provider(settings)
     bridge_manager = get_bridge_manager()
     app_state = AppStateStore(
@@ -400,7 +422,10 @@ async def build_runtime(
     engine = QueryEngine(
         api_client=resolved_api_client,
         tool_registry=tool_registry,
-        permission_checker=PermissionChecker(settings.permission),
+        permission_checker=PermissionChecker(
+            settings.permission,
+            jail_root=os.environ.get("OPENHARNESS_JAIL_ROOT") or None,
+        ),
         cwd=cwd,
         model=settings.model,
         system_prompt=system_prompt_text,

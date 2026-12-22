@@ -55,6 +55,7 @@ class PermissionSettings(BaseModel):
     denied_tools: list[str] = Field(default_factory=list)
     path_rules: list[PathRuleConfig] = Field(default_factory=list)
     denied_commands: list[str] = Field(default_factory=list)
+    readonly_dirs: list[str] = Field(default_factory=list)
 
 
 class MemorySettings(BaseModel):
@@ -119,6 +120,7 @@ class WebSettings(BaseModel):
     proxy: str | None = None
     resolution_mode: str = "auto"
     synthetic_dns_cidrs: list[str] = Field(default_factory=list)
+    trust_env: bool = False
 
 
 class ProviderProfile(BaseModel):
