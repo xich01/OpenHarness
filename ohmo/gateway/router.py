@@ -16,7 +16,13 @@ def session_key_for_message(message: InboundMessage) -> str:
         return message.session_key_override
     sender_id = str(message.sender_id).strip() or "anonymous"
     chat_type = str(message.metadata.get("chat_type") or "").strip().lower()
-    is_shared_chat = chat_type in {"group", "chat", "supergroup", "channel", "room"}
+    # AURONIA-PATCH-S3: also honor is_group (Telegram/WhatsApp/Mochat) and
+    # guild_id (Discord) so group chats are always isolated per-sender.
+    is_shared_chat = (
+        chat_type in {"group", "chat", "supergroup", "channel", "room"}
+        or bool(message.metadata.get("is_group"))
+        or bool(message.metadata.get("guild_id"))
+    )
     thread_id = (
         message.metadata.get("thread_id")
         or message.metadata.get("thread_ts")

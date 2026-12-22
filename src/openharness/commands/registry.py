@@ -158,7 +158,8 @@ class SlashCommand:
     name: str
     description: str
     handler: CommandHandler
-    remote_invocable: bool = True
+    # explicitly allowed remotely via remote_invocable=True.
+    remote_invocable: bool = False
     remote_admin_opt_in: bool = False
     aliases: tuple[str, ...] = ()
 
@@ -393,6 +394,7 @@ def _make_skill_slash_command(skill_name: str, description: str) -> SlashCommand
             context,
             skill_name=skill_name,
         ),
+        remote_invocable=True,
     )
 
 
@@ -2321,13 +2323,34 @@ def create_default_command_registry(
             )
         )
 
-    registry.register(SlashCommand("help", "Show available commands", _help_handler))
+    registry.register(
+        SlashCommand(
+            "help",
+            "Show available commands",
+            _help_handler,
+            remote_invocable=True,
+        )
+    )
     registry.register(
         SlashCommand("exit", "Exit OpenHarness", _exit_handler, aliases=("quit",))
     )
     registry.register(SlashCommand("clear", "Clear conversation history", _clear_handler))
-    registry.register(SlashCommand("version", "Show the installed OpenHarness version", _version_handler))
-    registry.register(SlashCommand("status", "Show session status", _status_handler))
+    registry.register(
+        SlashCommand(
+            "version",
+            "Show the installed OpenHarness version",
+            _version_handler,
+            remote_invocable=True,
+        )
+    )
+    registry.register(
+        SlashCommand(
+            "status",
+            "Show session status",
+            _status_handler,
+            remote_invocable=True,
+        )
+    )
     registry.register(SlashCommand("context", "Show the active runtime system prompt", _context_handler))
     registry.register(
         SlashCommand(
@@ -2339,9 +2362,30 @@ def create_default_command_registry(
         )
     )
     registry.register(SlashCommand("compact", "Compact older conversation history", _compact_handler))
-    registry.register(SlashCommand("cost", "Show token usage and estimated cost", _cost_handler))
-    registry.register(SlashCommand("usage", "Show usage and token estimates", _usage_handler))
-    registry.register(SlashCommand("stats", "Show session statistics", _stats_handler))
+    registry.register(
+        SlashCommand(
+            "cost",
+            "Show token usage and estimated cost",
+            _cost_handler,
+            remote_invocable=True,
+        )
+    )
+    registry.register(
+        SlashCommand(
+            "usage",
+            "Show usage and token estimates",
+            _usage_handler,
+            remote_invocable=True,
+        )
+    )
+    registry.register(
+        SlashCommand(
+            "stats",
+            "Show session statistics",
+            _stats_handler,
+            remote_invocable=True,
+        )
+    )
     registry.register(SlashCommand("dream", "Consolidate memory", _dream_handler))
     registry.register(SlashCommand("memory", "Inspect and manage project memory", _memory_handler))
     registry.register(SlashCommand("hooks", "Show configured hooks", _hooks_handler))
@@ -2354,7 +2398,15 @@ def create_default_command_registry(
             remote_admin_opt_in=True,
         )
     )
-    registry.register(SlashCommand("session", "Inspect the current session storage", _session_handler))
+    registry.register(
+        SlashCommand(
+            "session",
+            "Inspect the current session storage",
+            _session_handler,
+            remote_invocable=False,
+            remote_admin_opt_in=True,
+        )
+    )
     registry.register(SlashCommand("export", "Export the current transcript", _export_handler))
     registry.register(SlashCommand("share", "Create a shareable transcript snapshot", _share_handler))
     registry.register(SlashCommand("copy", "Copy the latest response or provided text", _copy_handler))
@@ -2451,8 +2503,22 @@ def create_default_command_registry(
     registry.register(SlashCommand("effort", "Show or update reasoning effort", _effort_handler))
     registry.register(SlashCommand("passes", "Show or update reasoning pass count", _passes_handler))
     registry.register(SlashCommand("turns", "Show or update maximum agentic turn count", _turns_handler))
-    registry.register(SlashCommand("continue", "Continue the previous tool loop if it was interrupted", _continue_handler))
-    registry.register(SlashCommand("stop", "Interrupt the running turn from TUI/ohmo channels", _stop_handler))
+    registry.register(
+        SlashCommand(
+            "continue",
+            "Continue the previous tool loop if it was interrupted",
+            _continue_handler,
+            remote_invocable=True,
+        )
+    )
+    registry.register(
+        SlashCommand(
+            "stop",
+            "Interrupt the running turn from TUI/ohmo channels",
+            _stop_handler,
+            remote_invocable=True,
+        )
+    )
     registry.register(
         SlashCommand(
             "provider",
@@ -2518,8 +2584,22 @@ def create_default_command_registry(
     registry.register(SlashCommand("rate-limit-options", "Show ways to reduce provider rate pressure", _rate_limit_options_handler))
     registry.register(SlashCommand("release-notes", "Show recent OpenHarness release notes", _release_notes_handler))
     registry.register(SlashCommand("upgrade", "Show upgrade instructions", _upgrade_handler))
-    registry.register(SlashCommand("agents", "List or inspect agent and teammate tasks", _agents_handler))
-    registry.register(SlashCommand("subagents", "Show subagent usage and inspect worker tasks", _agents_handler))
+    registry.register(
+        SlashCommand(
+            "agents",
+            "List or inspect agent and teammate tasks",
+            _agents_handler,
+            remote_invocable=True,
+        )
+    )
+    registry.register(
+        SlashCommand(
+            "subagents",
+            "Show subagent usage and inspect worker tasks",
+            _agents_handler,
+            remote_invocable=True,
+        )
+    )
     registry.register(
         SlashCommand(
             "tasks",
@@ -2575,6 +2655,7 @@ def create_default_command_registry(
                 plugin_command.name,
                 plugin_command.description,
                 _plugin_command_handler,
+                remote_invocable=True,
             )
         )
     return registry

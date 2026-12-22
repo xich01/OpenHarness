@@ -653,7 +653,12 @@ class MatrixChannel(BaseChannel):
 
     def _base_metadata(self, room: MatrixRoom, event: RoomMessage) -> dict[str, Any]:
         """Build common metadata for text and media handlers."""
-        meta: dict[str, Any] = {"room": getattr(room, "display_name", room.room_id)}
+        meta: dict[str, Any] = {
+            "room": getattr(room, "display_name", room.room_id),
+            # AURONIA-PATCH-S3: Matrix rooms are shared — mark chat_type so
+            # the gateway router isolates sessions per sender.
+            "chat_type": "room",
+        }
         if isinstance(eid := getattr(event, "event_id", None), str) and eid:
             meta["event_id"] = eid
         if thread := self._thread_metadata(event):
