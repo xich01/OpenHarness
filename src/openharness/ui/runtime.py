@@ -630,7 +630,9 @@ def refresh_runtime_client(bundle: RuntimeBundle) -> None:
         )
     bundle.engine.set_model(settings.model)
     bundle.engine.set_effort(settings.effort)
-    bundle.engine.set_permission_checker(PermissionChecker(settings.permission))
+    bundle.engine.set_permission_checker(
+        PermissionChecker(settings.permission, jail_root=os.environ.get("OPENHARNESS_JAIL_ROOT") or None)
+    )
     system_prompt = build_runtime_system_prompt(
         settings,
         cwd=bundle.cwd,
