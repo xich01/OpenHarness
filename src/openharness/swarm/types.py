@@ -308,7 +308,7 @@ class TeammateSpawnConfig:
     disallowed_tools: list[str] | None = None
     """Tool deny-list applied after the allow-list."""
     isolation: str | None = None
-    """One of "worktree" | "remote"; "remote" is not wired in this patch."""
+    """One of "worktree" | "jail" | "remote"; "jail" locks cwd to a pure directory without a worktree; "remote" is not wired in this patch."""
 
     session_id: str | None = None
     """Explicit session ID (generated if not provided)."""

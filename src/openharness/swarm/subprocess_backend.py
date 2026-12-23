@@ -88,6 +88,11 @@ class SubprocessBackend:
                     agent_id=agent_id)
                 cwd = str(wt.path)
                 extra_env["OPENHARNESS_JAIL_ROOT"] = cwd
+            elif config.isolation == "jail":
+                # 路径监狱 J 锁纯目录：不建 worktree，直接把 cwd 锁到指定目录
+                jail_dir = Path(config.worktree_path) if config.worktree_path else Path(config.cwd)
+                cwd = str(jail_dir.resolve())
+                extra_env["OPENHARNESS_JAIL_ROOT"] = cwd
             teammate_cmd = get_teammate_command()
             if (
                 teammate_cmd.endswith("python")
