@@ -49,7 +49,7 @@ PERMISSION_MODES: tuple[str, ...] = (
 MEMORY_SCOPES: tuple[str, ...] = ("user", "project", "local")
 
 #: Valid isolation mode strings.
-ISOLATION_MODES: tuple[str, ...] = ("worktree", "remote")
+ISOLATION_MODES: tuple[str, ...] = ("worktree", "remote", "jail")
 
 
 # ---------------------------------------------------------------------------
